@@ -1,0 +1,22 @@
+# Landmark-based rule system (MediaPipe Face Landmarker) on the calibration segments.
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+
+sampling:              # identical to the CLIP / VLM runs
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+
+roi:
+  provider: manual
+
+runs:
+  - name: landmark
+    method: landmark
+    init: {min_side: 256, min_face_conf: 0.3, try_rotations: true}
+    grid:
+      pad_ratio: [0.2, 0.45]          # MediaPipe needs some context around the face
+      score: [heuristic, nfcs_blend, nfcs_count]

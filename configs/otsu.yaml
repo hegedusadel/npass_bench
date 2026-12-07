@@ -1,0 +1,35 @@
+# Otsu-based skin-crease ("tension") score of the laboratory (OTSU_alap, supervisor's module),
+# run on the same clips and manual face boxes as configs/calibration.yaml.
+# Requires C:\szakdoga\OTSU_alap (next to npass_bench and NPASS_pipeline_bundle).
+# under_eye_weight: 0.7 = module default (under-eye 0.7, glabella 0.3); 1.0 = under-eye only; 0.0 = glabella only.
+# Expected run time on the laptop CPU: ~20-30 min (DarkPose on every crop, cached across the grid).
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+roi:
+  provider: manual
+  bundle_dir: ../../NPASS_pipeline_bundle
+  det_conf: 0.4
+  pose_min_conf: 0.2
+runs:
+- name: otsu_crease
+  method: otsu_crease
+  init:
+    otsu_dir: ../OTSU_alap
+  grid:
+    pad_ratio:
+    - 0.45
+    - 1.0
+    aggregation:
+    - mean
+    - top25
+    under_eye_weight:
+    - 0.7
+    - 1.0
+    - 0.0

@@ -1,0 +1,77 @@
+# Phase 1: calibration on clearly painful vs clearly calm segments.
+# Paths are relative to this file.
+
+segments: ../segments.csv
+video_root: ../videos          # folder with the .mp4/.mkv files (stays on your machine)
+split: calib
+output_dir: ../runs
+device: cpu                    # "cuda" if a GPU is available
+
+sampling:
+  clip_len_s: 4                # one score per 4-second clip
+  fps: 2                       # 8 frames per clip
+  max_side: null               # full resolution, as in the Önlab pipeline (960 = faster)
+
+roi:
+  provider: manual             # calibration: hand-drawn face box per segment (tools/pick_roi.py)
+  bundle_dir: ../../NPASS_pipeline_bundle   # = C:/szakdoga/NPASS_pipeline_bundle
+  det_conf: 0.4
+  pose_min_conf: 0.2
+  # provider: bundle           # SZTAKI pipeline: YOLOX infant detector + DarkPose head keypoints
+
+prompt_sets:
+  onlab:                       # prompts of the Önlab prototype, regrouped by class
+    pain:
+      - "a baby's face showing intense pain or distress"
+    calm:
+      - "a baby's face showing a neutral expression"
+      - "a baby's face showing happiness or a smile"
+  simple:
+    pain:
+      - "a photo of a crying newborn baby in pain"
+      - "a newborn baby grimacing in pain"
+    calm:
+      - "a photo of a calm newborn baby"
+      - "a photo of a sleeping newborn baby"
+  nfcs:                        # Neonatal Facial Coding System features
+    pain:
+      - "a newborn with a lowered, bulging brow, tightly squeezed eyes and a deepened nasolabial furrow"
+      - "a newborn grimacing with an open, stretched mouth and a taut tongue"
+      - "close-up of a premature infant's face in acute pain"
+    calm:
+      - "a newborn with a relaxed face, smooth brow and softly closed eyes"
+      - "a newborn with a relaxed, neutral facial expression and closed mouth"
+      - "close-up of a peacefully sleeping premature infant's face"
+  nfcs_na:                     # nfcs + a "not assessable" class
+    pain:
+      - "a newborn with a lowered, bulging brow, tightly squeezed eyes and a deepened nasolabial furrow"
+      - "a newborn grimacing with an open, stretched mouth and a taut tongue"
+    calm:
+      - "a newborn with a relaxed face, smooth brow and softly closed eyes"
+      - "a newborn with a relaxed, neutral facial expression and closed mouth"
+    not_assessable:
+      - "a baby whose face is covered by a hand, a blanket or a toy"
+      - "a medical device covering a baby's face"
+      - "an image in which no face is visible"
+
+runs:
+  - name: clip_legacy          # baseline: unchanged Önlab logic
+    method: clip_legacy
+    params: {pain_prob_threshold: 0.40}
+    grid:
+      pad_ratio: [0.45]
+
+  - name: clip
+    method: clip
+    model_id: openai/clip-vit-base-patch32
+    grid:
+      prompts: [onlab, simple, nfcs, nfcs_na]
+      pad_ratio: [0.0, 0.2, 0.45]   # 0 = exactly the hand-drawn box
+      aggregation: [mean, top25]
+
+  - name: xclip
+    method: xclip
+    model_id: microsoft/xclip-base-patch32
+    grid:
+      prompts: [simple, nfcs]
+      pad_ratio: [0.0, 0.45]

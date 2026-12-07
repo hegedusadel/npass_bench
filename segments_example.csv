@@ -1,0 +1,6 @@
+segment_id,video,start,end,label,split,subject,roi,note
+# Example only (fictitious values). Times: m:ss or h:mm:ss. label: pain | calm | not_assessable. split: calib | eval.
+# roi (manual provider): x;y;w;h of the face in original video pixels - draw it with tools/pick_roi.py
+S01_pain,subject01.mp4,2:30,3:30,pain,calib,S01,100;60;380;300,heel lance
+S01_calm,subject01.mp4,0:00,1:20,calm,calib,S01,110;55;370;300,quiet sleep
+S02_pain,subject02.mkv,4:24,5:24,pain,calib,S02,160;170;190;180,

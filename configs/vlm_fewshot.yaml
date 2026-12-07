@@ -1,0 +1,29 @@
+# Few-shot run of Qwen3-VL-2B (float32, same as the zero-shot run 20261123_090045).
+# Examples: exemplars/<subject>__<label>__*.jpg, always from OTHER infants than the scored clip.
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+
+roi:
+  provider: manual
+
+questions:
+  simple: "These are {n} frames from a short video of a newborn infant's face in a neonatal intensive care unit. Is the infant showing a facial expression of pain? Answer with only Yes or No."
+
+runs:
+  - name: vlm_fewshot
+    method: vlm
+    model_id: Qwen/Qwen3-VL-2B-Instruct
+    init: {dtype: float32, exemplar_dir: ../exemplars}
+    params: {n_frames: 4, image_side: 224}
+    grid:
+      pad_ratio: [0.45]
+      question: [simple]
+      k_shot: [2]

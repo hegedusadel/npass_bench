@@ -1,0 +1,19 @@
+# Core
+numpy>=1.24
+pandas>=2.0
+PyYAML>=6.0
+opencv-python>=4.8        # GUI build: needed by tools/pick_roi.py; FaceDetectorYN needs >= 4.8
+# Vision-language models (CLIP, SigLIP, X-CLIP, Qwen3-VL)
+torch>=2.2
+torchvision>=0.17
+transformers>=4.57
+pillow>=10
+sentencepiece             # SigLIP tokenizer
+protobuf
+# Landmarks and face detection (landmark method, cascade ROI)
+mediapipe>=0.10.14
+# Laboratory pipeline ROI (roi.provider: bundle / cascade) - needs NPASS_pipeline_bundle
+onnxruntime>=1.16
+yacs
+# Tests
+pytest>=7

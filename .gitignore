@@ -1,0 +1,47 @@
+# ---- Patient data: NEVER commit -------------------------------------------
+videos/*
+!videos/.gitkeep
+*.mp4
+*.mkv
+*.avi
+*.mov
+# real segment list (video names, times, face boxes); see segments_example.csv
+segments.csv
+# few-shot example crops = infant faces
+exemplars/
+# results, ROI previews (infant faces), per-clip scores
+runs/
+*.jpg
+*.jpeg
+*.png
+selftest_log.txt
+# cached face crops and embeddings
+*.npz
+*.npy
+# external / downloaded videos (iCOPEvid, public videos) must stay outside the repository
+*.webm
+*.ts
+iCOPEvid/
+youtube/
+OTSU_alap/
+
+# ---- Third-party / downloaded models ----------------------------------------
+# MediaPipe / YuNet weights, downloaded automatically
+models/
+# laboratory pipeline (HUN-REN SZTAKI), not part of this repository
+NPASS_pipeline_bundle/
+*.onnx
+*.pth
+*.pt
+*.safetensors
+*.task
+*.tflite
+
+# ---- Python / tooling -------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/

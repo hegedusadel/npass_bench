@@ -1,0 +1,22 @@
+# Ablation of the Önlab CLIP prototype: the same clips and manual face boxes as calibration.yaml,
+# prototype logic with and without its sleep gate. Run time: a few minutes (CLIP is fast).
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+roi:
+  provider: manual
+runs:
+- name: legacy_ablation
+  method: clip_legacy_ablation
+  grid:
+    pad_ratio:
+    - 0.45
+    sleep_gate:
+    - true
+    - false

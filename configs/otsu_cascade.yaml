@@ -1,0 +1,36 @@
+# Robustness of the Otsu skin-crease method: the same clips with the cascade face localisation
+# (as robustness_cascade.yaml) instead of the manual face boxes. Best settings of configs/otsu.yaml.
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+roi:
+  provider: cascade
+  bundle_dir: ../../NPASS_pipeline_bundle
+  det_conf: 0.4
+  pose_min_conf: 0.2
+  detectors:
+  - mediapipe
+  - yunet
+  face_min_score: 0.4
+  search_scale: 320
+  min_valid: 2
+  use_keypoints: true
+runs:
+- name: cascade_otsu
+  method: otsu_crease
+  init:
+    otsu_dir: ../OTSU_alap
+  grid:
+    pad_ratio:
+    - 0.45
+    - 1.0
+    aggregation:
+    - top25
+    under_eye_weight:
+    - 0.7

@@ -1,0 +1,58 @@
+# SigLIP and SigLIP 2 (base, patch 16, 224 px) as newer contrastive models in place of CLIP.
+# Same segments, clips and manual face boxes as configs/calibration.yaml; same prompt sets.
+# Expected run time on the laptop CPU: ~20-30 min (first run downloads ~0.8 GB per model).
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+roi:
+  provider: manual
+prompt_sets:
+  simple:
+    pain:
+    - a photo of a crying newborn baby in pain
+    - a newborn baby grimacing in pain
+    calm:
+    - a photo of a calm newborn baby
+    - a photo of a sleeping newborn baby
+  nfcs:
+    pain:
+    - a newborn with a lowered, bulging brow, tightly squeezed eyes and a deepened nasolabial furrow
+    - a newborn grimacing with an open, stretched mouth and a taut tongue
+    - close-up of a premature infant's face in acute pain
+    calm:
+    - a newborn with a relaxed face, smooth brow and softly closed eyes
+    - a newborn with a relaxed, neutral facial expression and closed mouth
+    - close-up of a peacefully sleeping premature infant's face
+runs:
+- name: siglip
+  method: clip
+  model_id: google/siglip-base-patch16-224
+  grid:
+    prompts:
+    - simple
+    - nfcs
+    pad_ratio:
+    - 0.2
+    - 0.45
+    aggregation:
+    - mean
+    - top25
+- name: siglip2
+  method: clip
+  model_id: google/siglip2-base-patch16-224
+  grid:
+    prompts:
+    - simple
+    - nfcs
+    pad_ratio:
+    - 0.2
+    - 0.45
+    aggregation:
+    - mean
+    - top25

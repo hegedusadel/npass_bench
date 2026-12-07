@@ -1,0 +1,29 @@
+# Landmark method, round 2: does contrast enhancement (CLAHE) raise the face-detection rate?
+# Same segments, sampling and manual ROI as configs/landmark.yaml; only the best padding.
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+
+roi:
+  provider: manual
+
+runs:
+  - name: landmark_clahe
+    method: landmark
+    init: {min_side: 256, min_face_conf: 0.3, try_rotations: true, clahe: true}
+    grid:
+      pad_ratio: [0.45]
+      score: [heuristic, nfcs_count]
+  - name: landmark_lowconf
+    method: landmark
+    init: {min_side: 384, min_face_conf: 0.15, try_rotations: true, clahe: true}
+    grid:
+      pad_ratio: [0.45]
+      score: [heuristic, nfcs_count]

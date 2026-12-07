@@ -1,0 +1,40 @@
+# Vision-language model (Qwen3-VL-2B) on the same calibration segments as the CLIP runs.
+# The model answers a yes/no question; p_pain = P("Yes") / (P("Yes") + P("No")).
+
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+
+sampling:              # identical to configs/calibration.yaml, so the clips match
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+
+roi:
+  provider: manual     # same hand-drawn face boxes as the CLIP calibration
+
+questions:
+  simple: "These are {n} frames from a short video of a newborn infant's face in a neonatal intensive care unit. Is the infant showing a facial expression of pain? Answer with only Yes or No."
+  clinical: "These are {n} frames from a short video of a newborn infant's face in a neonatal intensive care unit. Signs of pain are: brow lowered and bulging, eyes tightly squeezed shut, deepened nasolabial furrow, mouth open and stretched (grimace), crying face. A relaxed, sleeping or calm face is not pain. Is the infant showing a facial expression of pain? Answer with only Yes or No."
+
+runs:
+  - name: vlm_zeroshot
+    method: vlm
+    model_id: Qwen/Qwen3-VL-2B-Instruct
+    init: {dtype: float32}            # bfloat16 halves the memory but can be slower on CPU
+    params: {n_frames: 4, image_side: 224}
+    grid:
+      pad_ratio: [0.45]
+      question: [simple, clinical]
+
+  - name: vlm_fewshot
+    method: vlm
+    model_id: Qwen/Qwen3-VL-2B-Instruct
+    init: {dtype: float32, exemplar_dir: ../exemplars}
+    params: {n_frames: 4, image_side: 224}
+    grid:
+      pad_ratio: [0.45]
+      question: [simple]
+      k_shot: [2]                     # 2 pain + 2 calm example faces from OTHER infants

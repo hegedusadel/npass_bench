@@ -1,0 +1,74 @@
+# Phase 2a: robustness to automatic face localisation.
+# Same segments, clips and best configurations as the calibration runs, but the face box comes from
+# the SZTAKI pipeline (YOLOX infant detector + DarkPose head keypoints) instead of the hand-drawn box.
+# Expected run time on the laptop CPU: ~45-60 min (ROI ~10 min, VLM ~35 min).
+segments: ../segments.csv
+video_root: ../videos
+split: calib
+output_dir: ../runs
+device: cpu
+sampling:
+  clip_len_s: 4
+  fps: 2
+  max_side: null
+roi:
+  provider: bundle
+  bundle_dir: ../../NPASS_pipeline_bundle
+  det_conf: 0.4
+  pose_min_conf: 0.2
+prompt_sets:
+  simple:
+    pain:
+    - a photo of a crying newborn baby in pain
+    - a newborn baby grimacing in pain
+    calm:
+    - a photo of a calm newborn baby
+    - a photo of a sleeping newborn baby
+questions:
+  simple: These are {n} frames from a short video of a newborn infant's face in a neonatal intensive care unit. Is the infant showing a facial expression of pain? Answer with only Yes or No.
+runs:
+- name: sztaki_clip
+  method: clip
+  model_id: openai/clip-vit-base-patch32
+  grid:
+    prompts:
+    - simple
+    pad_ratio:
+    - 0.2
+    - 0.45
+    aggregation:
+    - mean
+    - top25
+- name: sztaki_xclip
+  method: xclip
+  model_id: microsoft/xclip-base-patch32
+  grid:
+    prompts:
+    - simple
+    pad_ratio:
+    - 0.0
+    - 0.45
+- name: sztaki_landmark
+  method: landmark
+  init:
+    min_side: 256
+    min_face_conf: 0.3
+    try_rotations: true
+  grid:
+    pad_ratio:
+    - 0.45
+    score:
+    - heuristic
+- name: sztaki_vlm_zeroshot
+  method: vlm
+  model_id: Qwen/Qwen3-VL-2B-Instruct
+  init:
+    dtype: float32
+  params:
+    n_frames: 4
+    image_side: 224
+  grid:
+    pad_ratio:
+    - 0.45
+    question:
+    - simple
